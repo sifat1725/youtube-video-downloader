@@ -1,0 +1,53 @@
+name: Build iPhone IPA
+
+on:
+  push:
+    branches: [codex/ios-build]
+    paths:
+      - 'ios-source.zip'
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unsigned-ipa:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build unsigned iPhone app
+        shell: bash
+        run: |
+          if [[ -f ios/Scripts/build-ios.sh ]]; then
+            source_dir=ios
+          else
+            source_dir="$RUNNER_TEMP/ios-source"
+            mkdir -p "$source_dir"
+            unzip -q ios-source.zip -d "$source_dir"
+          fi
+          bash "$source_dir/Scripts/build-ios.sh"
+          mkdir -p artifacts
+          cp "$source_dir"/dist/*.ipa "$source_dir"/dist/*.sha256 artifacts/
+
+      - name: Upload IPA and SHA-256
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: YouTube-Video-Downloader-iOS-unsigned
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
