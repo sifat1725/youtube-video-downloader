@@ -1,2 +1,2 @@
 # youtube-video-downloader
-vibe coded video downloader fun project
+The Vibe-Coded Video Downloader is a project developed as a supplementary initiative utilizing ChatGPT Codex, specifically for the purpose of Python automation testing. This project is available for download and users are encouraged to test it on their respective systems as they see fit. It is important to note that I do not possess a formal background in programming; although I have a basic understanding of coding concepts, I lack confidence in my technical abilities.
